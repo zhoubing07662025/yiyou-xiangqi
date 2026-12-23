@@ -477,7 +477,7 @@ function createApp(options = {}) {
     const contentType = MIME_TYPES[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
     const headers = {
       ...securityHeaders(contentType),
-      'Cache-Control': path.extname(filePath) === '.html' ? 'no-cache' : 'public, max-age=300',
+      'Cache-Control': 'no-cache',
       'Content-Length': stat.size,
     };
     res.writeHead(200, headers);
