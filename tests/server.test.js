@@ -100,6 +100,14 @@ test('完整双人流程：创建、加入、实时落子、求和、认输、�
   assert.equal(joined.payload.state.game.phase, 'playing');
   assert.equal(joined.payload.state.revision, 2);
 
+  const joinedAgain = await request(baseUrl, `/api/rooms/${roomId}/join`, {
+    method: 'POST',
+    body: { token: BLACK_TOKEN },
+  });
+  assert.equal(joinedAgain.status, 200);
+  assert.equal(joinedAgain.payload.color, 'black');
+  assert.equal(joinedAgain.payload.state.revision, joined.payload.state.revision);
+
   const full = await request(baseUrl, `/api/rooms/${roomId}/join`, {
     method: 'POST',
     body: { token: OTHER_TOKEN },

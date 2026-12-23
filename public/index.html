@@ -7,7 +7,7 @@
   <meta name="description" content="打开链接就能和微信好友下一盘中国象棋。">
   <title>弈友象棋 · 和好友隔屏对弈</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css?v=4digit-1">
+  <link rel="stylesheet" href="/styles.css?v=4digit-2">
 </head>
 <body>
   <div class="paper-texture" aria-hidden="true"></div>
@@ -146,7 +146,7 @@
           <div class="action-panel__copy">
             <span class="action-panel__label">等朋友入座</span>
             <strong>把链接发给微信好友</strong>
-            <p>对方点开链接会自动加入，也可以把下面的 4 位房间号告诉他。</p>
+            <p>对方点开链接或输入房间号即可加入。请保持这个页面打开，避免房间因长时间无访问而休眠。</p>
           </div>
           <button id="inviteButton" class="button button--primary" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 14v5h14v-5"/></svg>
@@ -219,7 +219,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 14v5h14v-5"/></svg>
         发送给微信好友
       </button>
-      <p id="shareHint" class="modal__hint">如果手机没有弹出分享菜单，请复制链接，到微信聊天框里粘贴发送。</p>
+      <p id="shareHint" class="modal__hint">如果手机没有弹出分享菜单，请复制链接，到微信聊天框里粘贴发送。发送后请保持房主页面打开。</p>
       <div id="modalLocalWarning" class="notice notice--warning" hidden>这是本机测试地址，只有同一台电脑能打开。部署到公网后再发送给朋友。</div>
     </section>
   </div>
@@ -231,7 +231,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="/chess.js?v=4digit-1"></script>
-  <script src="/app.js?v=4digit-1"></script>
+  <script src="/chess.js?v=4digit-2"></script>
+  <script src="/app.js?v=4digit-2"></script>
 </body>
 </html>

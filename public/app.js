@@ -314,6 +314,27 @@
     saveSession(roomId, { token, color });
   }
 
+  async function joinWithToken(roomId, token) {
+    if (token) saveSession(roomId, { token, color: X.BLACK, pending: true });
+    try {
+      return await api(`/api/rooms/${roomId}/join`, { method: 'POST', body: { token } });
+    } catch (error) {
+      // Keep a pending token after network or server failures: the join may have
+      // reached the server even though its response never reached this phone.
+      if (error.status > 0 && error.status < 500) removeSession(roomId);
+      throw error;
+    }
+  }
+
+  function openJoinedRoom(roomId, result, options) {
+    acceptIdentity(roomId, result.token, result.color, result.state);
+    setUrlRoom(roomId, true);
+    showGame();
+    render();
+    startEventStream();
+    if (!options.fromPop) showToast('已进入房间，你执黑。红方先行。');
+  }
+
   async function enterRoom(roomId, options = {}) {
     clearError();
     setLoading(true, '正在寻找棋盘…');
@@ -332,20 +353,19 @@
         } catch (error) {
           if (error.status === 404) throw error;
           if (error.status !== 401) throw error;
-          removeSession(roomId);
-          session.token = null;
+          // Retry the join with the same client token. This is idempotent if the
+          // first request reached the server before the connection dropped.
+          const joined = await joinWithToken(roomId, saved.token);
+          openJoinedRoom(roomId, joined, options);
+          return;
         }
       }
 
       const token = makeToken();
-      const result = await api(`/api/rooms/${roomId}/join`, { method: 'POST', body: { token } });
-      acceptIdentity(roomId, result.token, result.color, result.state);
-      setUrlRoom(roomId, true);
-      showGame();
-      render();
-      startEventStream();
-      if (!options.fromPop) showToast('已入座，你执黑。红方先行。');
+      const result = await joinWithToken(roomId, token);
+      openJoinedRoom(roomId, result, options);
     } catch (error) {
+      if (error.status === 404) removeSession(roomId);
       if (options.fromPop) history.replaceState(null, '', location.pathname);
       showLanding();
       setUrlRoom(null, true);
@@ -356,8 +376,9 @@
   }
 
   function joinErrorMessage(error) {
-    if (error.code === 'ROOM_FULL') return '这个房间已经坐满了。请让朋友重新开一局，或输入其他房间号。';
-    if (error.code === 'ROOM_NOT_FOUND') return '没有找到这个房间，请检查房间号，或让朋友重新发一次链接。';
+    if (error.code === 'ROOM_FULL') return '这个房间已经坐满了。请让房主重新创建一个新房间。';
+    if (error.code === 'ROOM_NOT_FOUND') return '房间不存在或已经过期。请让房主重新创建房间，再把新的 4 位房间号发来。';
+    if (error.code === 'NETWORK_ERROR') return '网络暂时连接不上，已保留你的加入进度。请保持页面打开，稍后再点一次“进入房间”。';
     return error.message;
   }
 
@@ -890,7 +911,7 @@
     bindEvents();
 
     session.pollTimer = window.setInterval(() => {
-      if (!document.hidden && session.roomId && session.token) syncState(true);
+      if (session.roomId && session.token) syncState(true);
     }, POLL_INTERVAL);
 
     handleLocation();
