@@ -89,6 +89,7 @@ test('完整双人流程：创建、加入、实时落子、求和、认输、�
   assert.equal(created.payload.color, 'red');
   assert.equal(created.payload.state.game.phase, 'waiting');
   const roomId = created.payload.roomId;
+  assert.match(roomId, /^\d{4}$/);
 
   const joined = await request(baseUrl, `/api/rooms/${roomId}/join`, {
     method: 'POST',

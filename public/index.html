@@ -12,77 +12,41 @@
 <body>
   <div class="paper-texture" aria-hidden="true"></div>
 
-  <main id="landingView" class="landing page">
+  <main id="landingView" class="landing landing--simple page">
     <header class="landing__header">
       <a class="brand" href="/" aria-label="弈友象棋首页">
         <span class="brand__seal" aria-hidden="true">弈</span>
         <span class="brand__name">弈友象棋</span>
       </a>
-      <span class="landing__eyebrow">微信好友对弈</span>
+      <span class="landing__eyebrow">4 位房间号</span>
     </header>
 
-    <section class="hero">
-      <div class="hero__copy">
-        <p class="hero__kicker"><span></span>无需下载 · 点开即玩</p>
-        <h1>把棋盘<br><em>装进微信</em>里</h1>
-        <p class="hero__intro">开一个房间，把链接发给朋友。隔着屏幕，也能听他喊一声“将军”。</p>
+    <section class="simple-entry">
+      <p class="simple-entry__kicker">和微信好友下一盘中国象棋</p>
+      <h1>创建房间，<br>或者输入房间号</h1>
+      <p class="simple-entry__lead">不用注册，也不用下载。红方先走，四位数房间号方便告诉朋友。</p>
 
-        <div class="hero__actions">
-          <button id="createButton" class="button button--primary button--large" type="button">
-            <span>创建好友局</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </button>
+      <button id="createButton" class="button button--primary simple-entry__create" type="button">
+        <span>创建新房间</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
 
-          <form id="joinForm" class="join-form" novalidate>
-            <label for="roomCodeInput">朋友已有房间号？</label>
-            <div class="join-form__row">
-              <input id="roomCodeInput" name="roomCode" type="text" inputmode="text" maxlength="6" autocomplete="off" spellcheck="false" placeholder="输入 6 位房间号" aria-label="六位房间号">
-              <button class="button button--quiet" type="submit">加入</button>
-            </div>
-          </form>
-        </div>
+      <div class="simple-entry__divider"><span>或者输入朋友的房间号</span></div>
 
-        <div id="landingError" class="form-error" role="alert" hidden></div>
-        <div id="localWarning" class="notice notice--warning" hidden>
-          当前是本机地址，朋友还不能直接打开。把游戏部署到公网后，邀请链接就能在微信里发给朋友。
-        </div>
+      <form id="joinForm" class="join-form join-form--simple" novalidate>
+        <label class="sr-only" for="roomCodeInput">四位数字房间号</label>
+        <input id="roomCodeInput" name="roomCode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" spellcheck="false" placeholder="0000" aria-label="四位数字房间号">
+        <button class="button button--quiet" type="submit">进入房间</button>
+      </form>
+
+      <div id="landingError" class="form-error" role="alert" hidden></div>
+      <div id="localWarning" class="notice notice--warning" hidden>
+        当前是本机地址，朋友还不能直接打开。请使用已经部署好的公网地址。
       </div>
-
-      <div class="hero__art" aria-hidden="true">
-        <div class="art-board">
-          <span class="art-board__river">楚河　汉界</span>
-          <span class="art-piece art-piece--red art-piece--king">帅</span>
-          <span class="art-piece art-piece--black art-piece--general">将</span>
-          <span class="art-piece art-piece--black art-piece--horse">马</span>
-          <span class="art-piece art-piece--red art-piece--cannon">炮</span>
-          <span class="art-piece art-piece--red art-piece--rook">车</span>
-          <span class="art-piece art-piece--black art-piece--soldier">卒</span>
-          <span class="art-board__stamp">以棋<br>会友</span>
-        </div>
-        <div class="hero__glow"></div>
-      </div>
-    </section>
-
-    <section class="feature-row" aria-label="游戏特点">
-      <article class="feature">
-        <span class="feature__number">01</span>
-        <h2>一条链接就开局</h2>
-        <p>发给微信好友，对方点开就能坐到棋盘对面。</p>
-      </article>
-      <article class="feature">
-        <span class="feature__number">02</span>
-        <h2>两边实时同步</h2>
-        <p>落子、将军、终局都会立刻出现在对方手机上。</p>
-      </article>
-      <article class="feature">
-        <span class="feature__number">03</span>
-        <h2>规则帮你把关</h2>
-        <p>马脚、炮架、别象眼和将帅照面都会自动判断。</p>
-      </article>
     </section>
 
     <footer class="landing__footer">
-      <p>一局一码，房间保留 7 天 · 无需注册登录</p>
+      <p>每个房间 4 位数字 · 固定两位棋手</p>
     </footer>
   </main>
 
@@ -97,7 +61,7 @@
       </a>
       <div class="room-chip">
         <span>房间</span>
-        <strong id="roomIdLabel">------</strong>
+        <strong id="roomIdLabel">0000</strong>
       </div>
       <div id="connectionState" class="connection-state" data-state="connecting">
         <i></i><span>连接中</span>
@@ -123,7 +87,7 @@
         <div id="turnBar" class="turn-bar" data-tone="neutral">
           <span id="turnBarDot" class="turn-bar__dot"></span>
           <strong id="turnBarText">等待朋友加入</strong>
-          <span id="turnBarHint">房间号 <b id="turnBarRoom">------</b></span>
+          <span id="turnBarHint">房间号 <b id="turnBarRoom">0000</b></span>
         </div>
 
         <section class="board-section" aria-label="中国象棋棋盘">
@@ -182,7 +146,7 @@
           <div class="action-panel__copy">
             <span class="action-panel__label">等朋友入座</span>
             <strong>把链接发给微信好友</strong>
-            <p>对方点开后会自动加入并执黑。也可把房间号告诉对方。</p>
+            <p>对方点开链接会自动加入，也可以把下面的 4 位房间号告诉他。</p>
           </div>
           <button id="inviteButton" class="button button--primary" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 14v5h14v-5"/></svg>
@@ -231,10 +195,6 @@
           </div>
           <ol id="historyList" class="history-list"></ol>
         </section>
-        <div class="sidebar-tip">
-          <span class="sidebar-tip__seal">静</span>
-          <p>落子无悔，观棋不语。<br>链接仅限本局两位棋手使用。</p>
-        </div>
       </aside>
     </div>
   </main>
@@ -248,7 +208,7 @@
       <p class="modal__lead">发送专属邀请链接，朋友点开就能执黑与你对弈。</p>
       <div class="room-code-display">
         <span>房间号</span>
-        <strong id="inviteRoomCode">------</strong>
+        <strong id="inviteRoomCode">0000</strong>
       </div>
       <label class="link-label" for="inviteLinkInput">邀请链接</label>
       <div class="invite-link-row">

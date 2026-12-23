@@ -10,7 +10,6 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 const DEFAULT_DATA_FILE = path.join(__dirname, 'data', 'rooms.json');
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
-const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const TOKEN_PATTERN = /^[a-f0-9]{64}$/;
 const MAX_BODY_BYTES = 16 * 1024;
 const ROOM_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -53,12 +52,8 @@ function validClientToken(token) {
 }
 
 function generateRoomId(rooms) {
-  for (let attempt = 0; attempt < 20; attempt += 1) {
-    const bytes = crypto.randomBytes(6);
-    let id = '';
-    for (let index = 0; index < 6; index += 1) {
-      id += ROOM_ALPHABET[bytes[index] % ROOM_ALPHABET.length];
-    }
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    const id = String(crypto.randomInt(0, 10000)).padStart(4, '0');
     if (!rooms.has(id)) return id;
   }
   throw new Error('暂时无法生成房间号，请稍后重试');
@@ -301,7 +296,7 @@ function createApp(options = {}) {
       return;
     }
 
-    const match = pathname.match(/^\/api\/rooms\/([a-zA-Z0-9]{6})(?:\/(join|move|resign|draw|rematch|events))?$/);
+    const match = pathname.match(/^\/api\/rooms\/(\d{4})(?:\/(join|move|resign|draw|rematch|events))?$/);
     if (!match) throw new HttpError(404, 'NOT_FOUND', '接口不存在');
 
     const roomId = match[1].toUpperCase();

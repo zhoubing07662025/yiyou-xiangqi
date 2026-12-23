@@ -86,7 +86,7 @@
   };
 
   function normalizeRoomCode(value) {
-    return String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    return String(value || '').replace(/\D/g, '').slice(0, 4);
   }
 
   function isLocalHost() {
@@ -826,9 +826,9 @@
       showLanding();
       return;
     }
-    if (roomId.length !== 6) {
+    if (!/^\d{4}$/.test(roomId)) {
       showLanding();
-      showError('房间号应为 6 位字母和数字。');
+      showError('房间号应为 4 位数字。');
       return;
     }
     enterRoom(roomId, options);
@@ -839,8 +839,8 @@
     elements.joinForm.addEventListener('submit', (event) => {
       event.preventDefault();
       const roomId = normalizeRoomCode(elements.roomCodeInput.value);
-      if (roomId.length !== 6) {
-        showError('请输入 6 位房间号。');
+      if (!/^\d{4}$/.test(roomId)) {
+        showError('请输入 4 位数字房间号。');
         elements.roomCodeInput.focus();
         return;
       }
