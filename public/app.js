@@ -6,6 +6,7 @@
   const KING_CHARS = { red: '帅', black: '将' };
   const STORAGE_PREFIX = 'yiyou-xiangqi-session:';
   const POLL_INTERVAL = 8000;
+  const JOIN_RETRY_DELAY_MS = 5600;
   const X_PAD = 55;
   const Y_PAD = 55;
   const CELL_X = 98.75;
@@ -319,6 +320,15 @@
     try {
       return await api(`/api/rooms/${roomId}/join`, { method: 'POST', body: { token } });
     } catch (error) {
+      if (error.code === 'ROOM_FULL') {
+        setLoading(true, '正在确认房间空位…');
+        await new Promise((resolve) => window.setTimeout(resolve, JOIN_RETRY_DELAY_MS));
+        try {
+          return await api(`/api/rooms/${roomId}/join`, { method: 'POST', body: { token } });
+        } catch (retryError) {
+          error = retryError;
+        }
+      }
       // Keep a pending token after network or server failures: the join may have
       // reached the server even though its response never reached this phone.
       if (error.status > 0 && error.status < 500) removeSession(roomId);

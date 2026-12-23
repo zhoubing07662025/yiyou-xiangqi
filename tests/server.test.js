@@ -119,6 +119,13 @@ test('完整双人流程：创建、加入、实时落子、求和、认输、�
   assert.equal(streamed.players.red.connected, true);
   assert.equal(streamed.players.black.joined, true);
 
+  const fullAfterConnect = await request(baseUrl, `/api/rooms/${roomId}/join`, {
+    method: 'POST',
+    body: { token: OTHER_TOKEN },
+  });
+  assert.equal(fullAfterConnect.status, 409);
+  assert.equal(fullAfterConnect.payload.error.code, 'ROOM_FULL');
+
   let revision = streamed.revision;
   const redMove = await request(baseUrl, `/api/rooms/${roomId}/move`, {
     method: 'POST',
@@ -228,6 +235,51 @@ test('完整双人流程：创建、加入、实时落子、求和、认输、�
   assert.equal(restored.payload.color, 'red');
   assert.equal(restored.payload.state.revision, revision);
   assert.equal(restored.payload.state.game.phase, 'playing');
+
+  await close(server);
+});
+
+test('从未连接到棋盘的黑方占位可在宽限期后被新玩家接管', async (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'yiyou-xiangqi-claim-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const server = createApp({ dataFile: path.join(directory, 'rooms.json') });
+  const baseUrl = await listen(server);
+  t.after(async () => {
+    if (server.listening) await close(server);
+  });
+
+  const created = await request(baseUrl, '/api/rooms', {
+    method: 'POST',
+    body: { token: RED_TOKEN },
+  });
+  const roomId = created.payload.roomId;
+  const firstJoin = await request(baseUrl, `/api/rooms/${roomId}/join`, {
+    method: 'POST',
+    body: { token: BLACK_TOKEN },
+  });
+  assert.equal(firstJoin.status, 200);
+
+  const immediateOther = await request(baseUrl, `/api/rooms/${roomId}/join`, {
+    method: 'POST',
+    body: { token: OTHER_TOKEN },
+  });
+  assert.equal(immediateOther.status, 409);
+
+  const room = server.appContext.rooms.get(roomId);
+  room.blackJoinedAt = Date.now() - 6000;
+  const reclaimed = await request(baseUrl, `/api/rooms/${roomId}/join`, {
+    method: 'POST',
+    body: { token: OTHER_TOKEN },
+  });
+  assert.equal(reclaimed.status, 200);
+  assert.equal(reclaimed.payload.color, 'black');
+  assert.equal(reclaimed.payload.state.game.phase, 'playing');
+
+  const oldToken = await request(baseUrl, `/api/rooms/${roomId}`, { token: BLACK_TOKEN });
+  assert.equal(oldToken.status, 401);
+  const newToken = await request(baseUrl, `/api/rooms/${roomId}`, { token: OTHER_TOKEN });
+  assert.equal(newToken.status, 200);
+  assert.equal(newToken.payload.color, 'black');
 
   await close(server);
 });

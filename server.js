@@ -13,6 +13,7 @@ const HOST = process.env.HOST || '0.0.0.0';
 const TOKEN_PATTERN = /^[a-f0-9]{64}$/;
 const MAX_BODY_BYTES = 16 * 1024;
 const ROOM_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const JOIN_CLAIM_GRACE_MS = 5000;
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -75,6 +76,8 @@ function createRoom(id, now, redToken) {
     revision: 1,
     rematchVotes: [],
     drawOffer: null,
+    blackJoinedAt: null,
+    blackEverConnected: false,
     _connections: { red: 0, black: 0 },
     _clients: new Set(),
   };
@@ -173,6 +176,8 @@ function createApp(options = {}) {
           if (!record || typeof record.id !== 'string' || !record.tokenHashes) return;
           rooms.set(record.id, {
             ...record,
+            blackJoinedAt: record.blackJoinedAt || Date.now(),
+            blackEverConnected: record.blackEverConnected ?? Boolean(record.tokenHashes.black),
             _connections: { red: 0, black: 0 },
             _clients: new Set(),
           });
@@ -265,6 +270,10 @@ function createApp(options = {}) {
     const client = { res, role };
     room._clients.add(client);
     room._connections[role] += 1;
+    if (role === Xiangqi.BLACK && !room.blackEverConnected) {
+      room.blackEverConnected = true;
+      persistRooms();
+    }
     broadcast(room);
 
     const close = () => removeClient(room, client);
@@ -321,9 +330,32 @@ function createApp(options = {}) {
     if (action === 'join') {
       const suppliedToken = validClientToken(body.token) ? body.token : randomToken();
       if (room.tokenHashes.black) {
-        if (!safeHashEqual(room.tokenHashes.black, hashToken(suppliedToken))) {
+        const isSamePlayer = safeHashEqual(room.tokenHashes.black, hashToken(suppliedToken));
+        const staleUnconnectedClaim = !room.blackEverConnected && room.history.length === 0 &&
+          Date.now() - (room.blackJoinedAt || 0) >= JOIN_CLAIM_GRACE_MS;
+
+        if (!isSamePlayer && !staleUnconnectedClaim) {
           throw new HttpError(409, 'ROOM_FULL', '这个房间已经有两位棋手了');
         }
+        if (isSamePlayer) {
+          sendJson(res, 200, {
+            roomId,
+            token: suppliedToken,
+            color: Xiangqi.BLACK,
+            state: publicState(room),
+          });
+          return;
+        }
+
+        // The previous black claim never reached an open board. Replace that
+        // abandoned seat so a failed mobile request cannot fill the room.
+        room.tokenHashes.black = hashToken(suppliedToken);
+        room.blackJoinedAt = Date.now();
+        room.blackEverConnected = false;
+        room.updatedAt = Date.now();
+        room.revision += 1;
+        persistRooms();
+        broadcast(room);
         sendJson(res, 200, {
           roomId,
           token: suppliedToken,
@@ -334,6 +366,8 @@ function createApp(options = {}) {
       }
 
       room.tokenHashes.black = hashToken(suppliedToken);
+      room.blackJoinedAt = Date.now();
+      room.blackEverConnected = false;
       room.phase = 'playing';
       room.turn = Xiangqi.RED;
       room.updatedAt = Date.now();
