@@ -53,6 +53,7 @@
     drawButton: byId('drawButton'),
     resignButton: byId('resignButton'),
     drawRequestPanel: byId('drawRequestPanel'),
+    drawRequestText: byId('drawRequestText'),
     acceptDrawButton: byId('acceptDrawButton'),
     declineDrawButton: byId('declineDrawButton'),
     finishedPanel: byId('finishedPanel'),
