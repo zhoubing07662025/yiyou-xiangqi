@@ -1,0 +1,6 @@
+data
+work
+tests
+.git
+.DS_Store
+*.log

@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4ead8">
+  <meta name="description" content="打开链接就能和微信好友下一盘中国象棋。">
+  <title>弈友象棋 · 和好友隔屏对弈</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="paper-texture" aria-hidden="true"></div>
+
+  <main id="landingView" class="landing page">
+    <header class="landing__header">
+      <a class="brand" href="/" aria-label="弈友象棋首页">
+        <span class="brand__seal" aria-hidden="true">弈</span>
+        <span class="brand__name">弈友象棋</span>
+      </a>
+      <span class="landing__eyebrow">微信好友对弈</span>
+    </header>
+
+    <section class="hero">
+      <div class="hero__copy">
+        <p class="hero__kicker"><span></span>无需下载 · 点开即玩</p>
+        <h1>把棋盘<br><em>装进微信</em>里</h1>
+        <p class="hero__intro">开一个房间，把链接发给朋友。隔着屏幕，也能听他喊一声“将军”。</p>
+
+        <div class="hero__actions">
+          <button id="createButton" class="button button--primary button--large" type="button">
+            <span>创建好友局</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+
+          <form id="joinForm" class="join-form" novalidate>
+            <label for="roomCodeInput">朋友已有房间号？</label>
+            <div class="join-form__row">
+              <input id="roomCodeInput" name="roomCode" type="text" inputmode="text" maxlength="6" autocomplete="off" spellcheck="false" placeholder="输入 6 位房间号" aria-label="六位房间号">
+              <button class="button button--quiet" type="submit">加入</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="landingError" class="form-error" role="alert" hidden></div>
+        <div id="localWarning" class="notice notice--warning" hidden>
+          当前是本机地址，朋友还不能直接打开。把游戏部署到公网后，邀请链接就能在微信里发给朋友。
+        </div>
+      </div>
+
+      <div class="hero__art" aria-hidden="true">
+        <div class="art-board">
+          <span class="art-board__river">楚河　汉界</span>
+          <span class="art-piece art-piece--red art-piece--king">帅</span>
+          <span class="art-piece art-piece--black art-piece--general">将</span>
+          <span class="art-piece art-piece--black art-piece--horse">马</span>
+          <span class="art-piece art-piece--red art-piece--cannon">炮</span>
+          <span class="art-piece art-piece--red art-piece--rook">车</span>
+          <span class="art-piece art-piece--black art-piece--soldier">卒</span>
+          <span class="art-board__stamp">以棋<br>会友</span>
+        </div>
+        <div class="hero__glow"></div>
+      </div>
+    </section>
+
+    <section class="feature-row" aria-label="游戏特点">
+      <article class="feature">
+        <span class="feature__number">01</span>
+        <h2>一条链接就开局</h2>
+        <p>发给微信好友，对方点开就能坐到棋盘对面。</p>
+      </article>
+      <article class="feature">
+        <span class="feature__number">02</span>
+        <h2>两边实时同步</h2>
+        <p>落子、将军、终局都会立刻出现在对方手机上。</p>
+      </article>
+      <article class="feature">
+        <span class="feature__number">03</span>
+        <h2>规则帮你把关</h2>
+        <p>马脚、炮架、别象眼和将帅照面都会自动判断。</p>
+      </article>
+    </section>
+
+    <footer class="landing__footer">
+      <p>一局一码，房间保留 7 天 · 无需注册登录</p>
+    </footer>
+  </main>
+
+  <main id="gameView" class="game page" hidden>
+    <header class="game__topbar">
+      <button id="homeButton" class="icon-button" type="button" aria-label="返回首页">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+      </button>
+      <a class="brand brand--small" href="/" aria-label="弈友象棋首页">
+        <span class="brand__seal" aria-hidden="true">弈</span>
+        <span class="brand__name">弈友象棋</span>
+      </a>
+      <div class="room-chip">
+        <span>房间</span>
+        <strong id="roomIdLabel">------</strong>
+      </div>
+      <div id="connectionState" class="connection-state" data-state="connecting">
+        <i></i><span>连接中</span>
+      </div>
+    </header>
+
+    <div id="browserWarning" class="notice notice--warning game__notice" hidden>
+      当前是本机地址，朋友无法从另一台手机访问。部署到公网后，邀请链接才可用于微信分享。
+    </div>
+
+    <div class="game-layout">
+      <div class="game-column">
+        <section id="opponentCard" class="player-card player-card--black" aria-label="黑方棋手">
+          <div class="player-card__avatar">将</div>
+          <div class="player-card__identity">
+            <div class="player-card__title"><strong>黑方</strong><span>后手</span></div>
+            <p id="opponentStatus">等待朋友加入</p>
+          </div>
+          <div id="opponentConnection" class="presence" title="离线"><i></i></div>
+          <div id="blackCaptured" class="captured-pieces" aria-label="黑方吃掉的棋子"></div>
+        </section>
+
+        <div id="turnBar" class="turn-bar" data-tone="neutral">
+          <span id="turnBarDot" class="turn-bar__dot"></span>
+          <strong id="turnBarText">等待朋友加入</strong>
+          <span id="turnBarHint">房间号 <b id="turnBarRoom">------</b></span>
+        </div>
+
+        <section class="board-section" aria-label="中国象棋棋盘">
+          <div id="boardSurface" class="board-surface">
+            <svg class="board-lines" viewBox="0 0 900 1000" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <pattern id="boardPaper" width="32" height="32" patternUnits="userSpaceOnUse">
+                  <rect width="32" height="32" fill="#e8c98f"/>
+                  <circle cx="5" cy="8" r="0.8" fill="#9f7338" opacity=".18"/>
+                  <circle cx="24" cy="21" r="0.65" fill="#9f7338" opacity=".16"/>
+                  <path d="M14 2c2 5-1 9-5 13" fill="none" stroke="#b58a4e" stroke-width=".7" opacity=".18"/>
+                </pattern>
+                <filter id="boardEdge" x="-10%" y="-10%" width="120%" height="120%">
+                  <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#4b250b" flood-opacity=".24"/>
+                </filter>
+              </defs>
+              <rect x="2" y="2" width="896" height="996" rx="16" fill="url(#boardPaper)" filter="url(#boardEdge)"/>
+              <g class="board-grid">
+                <path d="M55 55H845M55 154H845M55 253H845M55 352H845M55 451H845M55 550H845M55 649H845M55 748H845M55 847H845M55 946H845"/>
+                <path d="M55 55V946M845 55V946M154 55V451M154 550V946M253 55V451M253 550V946M352 55V451M352 550V946M451 55V451M451 550V946M550 55V451M550 550V946M649 55V451M649 550V946M748 55V451M748 550V946"/>
+                <path class="board-grid__thin" d="M55 55H103M55 55H55M55 55L103 103M845 55H797M845 55L797 103"/>
+                <path d="M352 55L548 253M548 55L352 253M352 748L548 946M548 748L352 946"/>
+                <path class="board-grid__outer" d="M35 35H865V966H35Z"/>
+              </g>
+              <g class="board-marks">
+                <path d="M83 178h18v-18M83 276h18v18M821 178h-18v-18M821 276h-18v18"/>
+                <path d="M181 376h18v-18M280 376h18v-18M478 376h18v-18M577 376h18v-18M675 376h18v-18M774 376h18v-18"/>
+                <path d="M181 675h18v18M280 675h18v18M478 675h18v18M577 675h18v18M675 675h18v18M774 675h18v18"/>
+                <path d="M83 774h18v-18M83 873h18v18M821 774h-18v-18M821 873h-18v18"/>
+                <path d="M478 178h18v-18M478 276h18v18M478 774h18v-18M478 873h18v18"/>
+              </g>
+              <text class="board-river-text" x="294" y="505" text-anchor="middle">楚 河</text>
+              <text class="board-river-text" x="606" y="505" text-anchor="middle">汉 界</text>
+            </svg>
+            <div id="legalMovesLayer" class="legal-moves-layer" aria-hidden="true"></div>
+            <div id="piecesLayer" class="pieces-layer"></div>
+            <div id="boardBanner" class="board-banner" hidden>
+              <span id="boardBannerKicker">本局结束</span>
+              <strong id="boardBannerTitle">红方胜</strong>
+              <p id="boardBannerText"></p>
+            </div>
+          </div>
+        </section>
+
+        <section id="selfCard" class="player-card player-card--red" aria-label="红方棋手">
+          <div class="player-card__avatar">帅</div>
+          <div class="player-card__identity">
+            <div class="player-card__title"><strong id="selfTitle">红方</strong><span id="selfSubtitle">你 · 先手</span></div>
+            <p id="selfStatus">等待开局</p>
+          </div>
+          <div id="selfConnection" class="presence" title="己方在线"><i></i></div>
+          <div id="redCaptured" class="captured-pieces" aria-label="红方吃掉的棋子"></div>
+        </section>
+
+        <section id="waitingPanel" class="action-panel action-panel--invite" hidden>
+          <div class="action-panel__copy">
+            <span class="action-panel__label">等朋友入座</span>
+            <strong>把链接发给微信好友</strong>
+            <p>对方点开后会自动加入并执黑。也可把房间号告诉对方。</p>
+          </div>
+          <button id="inviteButton" class="button button--primary" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 14v5h14v-5"/></svg>
+            邀请好友
+          </button>
+        </section>
+
+        <section id="playingActions" class="action-row" hidden>
+          <button id="drawButton" class="button button--outline" type="button">求和</button>
+          <button id="resignButton" class="button button--text-danger" type="button">认输</button>
+        </section>
+
+        <section id="drawRequestPanel" class="action-panel action-panel--decision" hidden>
+          <div class="action-panel__copy">
+            <span class="action-panel__label">对方发来消息</span>
+            <strong id="drawRequestText">对方想和棋</strong>
+          </div>
+          <div class="action-panel__buttons">
+            <button id="declineDrawButton" class="button button--quiet" type="button">继续下</button>
+            <button id="acceptDrawButton" class="button button--primary" type="button">同意和棋</button>
+          </div>
+        </section>
+
+        <section id="finishedPanel" class="action-panel action-panel--result" hidden>
+          <div class="action-panel__copy">
+            <span class="action-panel__label">本局结束</span>
+            <strong id="finishedTitle">红方胜</strong>
+            <p id="finishedText">再来一局，看看这次谁更稳。</p>
+          </div>
+          <button id="rematchButton" class="button button--primary" type="button">再来一局</button>
+        </section>
+      </div>
+
+      <aside class="game-sidebar">
+        <section class="record-card">
+          <header class="record-card__header">
+            <div>
+              <span>对局记录</span>
+              <h2>棋谱</h2>
+            </div>
+            <span id="moveCount" class="record-card__count">0 手</span>
+          </header>
+          <div id="historyEmpty" class="history-empty">
+            <span>棋</span>
+            <p>第一手落下后<br>棋谱会记在这里</p>
+          </div>
+          <ol id="historyList" class="history-list"></ol>
+        </section>
+        <div class="sidebar-tip">
+          <span class="sidebar-tip__seal">静</span>
+          <p>落子无悔，观棋不语。<br>链接仅限本局两位棋手使用。</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="inviteModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="inviteModalTitle" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+    <section class="modal__card">
+      <button class="modal__close" type="button" data-close-modal aria-label="关闭">×</button>
+      <span class="modal__seal">请</span>
+      <h2 id="inviteModalTitle">请朋友入座</h2>
+      <p class="modal__lead">发送专属邀请链接，朋友点开就能执黑与你对弈。</p>
+      <div class="room-code-display">
+        <span>房间号</span>
+        <strong id="inviteRoomCode">------</strong>
+      </div>
+      <label class="link-label" for="inviteLinkInput">邀请链接</label>
+      <div class="invite-link-row">
+        <input id="inviteLinkInput" type="text" readonly aria-label="邀请链接">
+        <button id="copyLinkButton" class="button button--quiet" type="button">复制</button>
+      </div>
+      <button id="shareButton" class="button button--primary button--full" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 14v5h14v-5"/></svg>
+        发送给微信好友
+      </button>
+      <p id="shareHint" class="modal__hint">如果手机没有弹出分享菜单，请复制链接，到微信聊天框里粘贴发送。</p>
+      <div id="modalLocalWarning" class="notice notice--warning" hidden>这是本机测试地址，只有同一台电脑能打开。部署到公网后再发送给朋友。</div>
+    </section>
+  </div>
+
+  <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite" hidden>
+    <span class="loading-overlay__piece">棋</span>
+    <p id="loadingText">正在入座…</p>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/chess.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
