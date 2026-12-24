@@ -181,11 +181,11 @@
 
     if (type === 'P') {
       const forward = color === RED ? -1 : 1;
-      add(file, rank + forward, true);
+      add(file, rank + forward, false);
       const crossedRiver = color === RED ? rank <= 4 : rank >= 5;
       if (crossedRiver) {
-        add(file - 1, rank, true);
-        add(file + 1, rank, true);
+        add(file - 1, rank, false);
+        add(file + 1, rank, false);
       }
     }
 

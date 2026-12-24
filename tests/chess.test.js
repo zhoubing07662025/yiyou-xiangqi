@@ -46,6 +46,62 @@ test('马脚被挡住时不能向对应方向跳', () => {
   assert.equal(hasMove(moves, 3, 7), true);
 });
 
+test('车和马可以直接吃掉路线上的对方棋子', () => {
+  const rookBoard = emptyBoard();
+  rookBoard[5][8] = 'R';
+  rookBoard[5][4] = 'c';
+  assert.equal(hasMove(Xiangqi.pseudoMovesFor(rookBoard, 8, 5), 4, 5), true);
+
+  const horseBoard = emptyBoard();
+  horseBoard[9][2] = 'H';
+  horseBoard[7][3] = 'c';
+  assert.equal(hasMove(Xiangqi.pseudoMovesFor(horseBoard, 2, 9), 3, 7), true);
+});
+
+test('兵卒向前和过河后横走时都可以吃掉对方棋子', () => {
+  const board = emptyBoard();
+  board[4][4] = 'P';
+  board[3][4] = 'p';
+  board[4][3] = 'c';
+  board[4][5] = 'h';
+
+  const crossedMoves = Xiangqi.pseudoMovesFor(board, 4, 4);
+  assert.equal(hasMove(crossedMoves, 4, 3), true);
+  assert.equal(hasMove(crossedMoves, 3, 4), true);
+  assert.equal(hasMove(crossedMoves, 5, 4), true);
+
+  const beforeRiver = emptyBoard();
+  beforeRiver[6][4] = 'P';
+  beforeRiver[5][4] = 'p';
+  beforeRiver[6][3] = 'c';
+  const beforeMoves = Xiangqi.pseudoMovesFor(beforeRiver, 4, 6);
+  assert.equal(hasMove(beforeMoves, 4, 5), true);
+  assert.equal(hasMove(beforeMoves, 3, 6), false);
+
+  const blackPawn = emptyBoard();
+  blackPawn[5][4] = 'p';
+  blackPawn[6][4] = 'P';
+  blackPawn[5][3] = 'R';
+  const blackMoves = Xiangqi.pseudoMovesFor(blackPawn, 4, 5);
+  assert.equal(hasMove(blackMoves, 4, 6), true);
+  assert.equal(hasMove(blackMoves, 3, 5), true);
+});
+
+test('兵卒吃子会进入合法走法并移除对方棋子', () => {
+  const board = emptyBoard();
+  board[9][4] = 'K';
+  board[0][3] = 'k';
+  board[4][4] = 'P';
+  board[3][4] = 'p';
+
+  const legal = Xiangqi.legalMovesForSquare(board, 4, 4);
+  assert.equal(hasMove(legal, 4, 3), true);
+  const result = Xiangqi.validateMove(board, 'red', { file: 4, rank: 4 }, { file: 4, rank: 3 });
+  assert.equal(result.valid, true);
+  assert.equal(result.captured, 'p');
+  assert.equal(result.board[3][4], 'P');
+});
+
 test('相不能过河，塞象眼时也不能走', () => {
   const board = emptyBoard();
   board[7][2] = 'E';
