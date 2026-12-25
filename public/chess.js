@@ -223,6 +223,14 @@
     return { board: next, piece, captured };
   }
 
+  function toDisplaySquare(square, viewerColor) {
+    if (viewerColor === RED) return { file: square.file, rank: square.rank };
+    return {
+      file: FILES - 1 - square.file,
+      rank: RANKS - 1 - square.rank,
+    };
+  }
+
   function legalMovesForSquare(board, file, rank) {
     if (!inside(file, rank) || !board[rank][file]) return [];
     const color = pieceColor(board[rank][file]);
@@ -352,6 +360,7 @@
     isSquareAttacked,
     inCheck,
     applyMove,
+    toDisplaySquare,
     legalMovesForSquare,
     legalMovesForColor,
     validateMove,

@@ -20,6 +20,30 @@ test('初始棋盘有 32 枚棋子，红黑各 16 枚', () => {
   assert.equal(pieces.filter((piece) => Xiangqi.pieceColor(piece) === 'black').length, 16);
 });
 
+test('棋盘按本地玩家视角旋转，红黑双方自己的棋子都在下方', () => {
+  assert.deepEqual(
+    Xiangqi.toDisplaySquare({ file: 1, rank: 7 }, 'red'),
+    { file: 1, rank: 7 },
+  );
+  assert.deepEqual(
+    Xiangqi.toDisplaySquare({ file: 1, rank: 7 }, 'black'),
+    { file: 7, rank: 2 },
+  );
+  assert.deepEqual(
+    Xiangqi.toDisplaySquare({ file: 4, rank: 0 }, 'black'),
+    { file: 4, rank: 9 },
+  );
+  assert.deepEqual(
+    Xiangqi.toDisplaySquare({ file: 4, rank: 9 }, 'red'),
+    { file: 4, rank: 9 },
+  );
+
+  const blackKing = Xiangqi.toDisplaySquare({ file: 4, rank: 0 }, 'black');
+  const redPawnFromBlackView = Xiangqi.toDisplaySquare({ file: 0, rank: 6 }, 'black');
+  assert.equal(blackKing.rank, 9);
+  assert.equal(redPawnFromBlackView.rank, 3);
+});
+
 test('炮不能直接吃相邻障碍，必须隔一个炮架才能吃子', () => {
   const board = emptyBoard();
   board[5][0] = 'C';

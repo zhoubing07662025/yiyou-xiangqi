@@ -548,9 +548,10 @@
   }
 
   function percentagePosition(square) {
+    const displayed = X.toDisplaySquare(square, session.color);
     return {
-      left: `${((X_PAD + square.file * CELL_X) / 900) * 100}%`,
-      top: `${((Y_PAD + square.rank * CELL_Y) / 1000) * 100}%`,
+      left: `${((X_PAD + displayed.file * CELL_X) / 900) * 100}%`,
+      top: `${((Y_PAD + displayed.rank * CELL_Y) / 1000) * 100}%`,
     };
   }
 
@@ -693,7 +694,7 @@
     const distanceX = Math.abs(svgX - (X_PAD + file * CELL_X));
     const distanceY = Math.abs(svgY - (Y_PAD + rank * CELL_Y));
     if (distanceX > CELL_X * 0.52 || distanceY > CELL_Y * 0.52) return null;
-    return { file, rank };
+    return X.toDisplaySquare({ file, rank }, session.color);
   }
 
   async function submitMove(from, to) {
