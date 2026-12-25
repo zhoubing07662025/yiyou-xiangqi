@@ -439,6 +439,7 @@
     return {
       checkmate: '将死对方',
       stalemate: '困毙对方',
+      kingCaptured: '飞将获胜',
       resignation: '获胜',
       agreement: '双方同意和棋',
     }[reason] || '获胜';
@@ -448,6 +449,7 @@
     return {
       checkmate: '将死',
       stalemate: '困毙',
+      kingCaptured: '飞将吃帅',
       resignation: '对方认输',
       agreement: '双方同意',
     }[reason] || '本局结束';
@@ -646,7 +648,12 @@
     const game = state.game;
     if (game.phase !== 'playing') return;
     if (game.turn !== session.color) {
-      showToast('还没轮到你走棋');
+      const clicked = game.board[rank][file];
+      if (game.inCheck && clicked && X.pieceType(clicked) === 'K') {
+        showToast('已将军！对方无路可解时自动判胜，不需要吃掉将帅');
+      } else {
+        showToast('还没轮到你走棋');
+      }
       return;
     }
 
@@ -668,7 +675,11 @@
       }
       renderBoard(game);
     } else if (session.selected) {
-      showToast('这步棋走不了，请换个位置');
+      if (piece && X.pieceType(piece) === 'K') {
+        showToast('将帅受到九宫和照面规则保护，将死对方即可获胜');
+      } else {
+        showToast('这步棋走不了，请换个位置');
+      }
     }
   }
 

@@ -130,6 +130,23 @@ test('将帅不能走出九宫，且同列无遮挡时可以照面', () => {
   assert.equal(hasMove(moves, 4, 0), false);
 });
 
+test('将帅同列且中间无子时飞将吃帅后立即判胜', () => {
+  const board = emptyBoard();
+  board[9][4] = 'K';
+  board[0][4] = 'k';
+  board[1][0] = 'r';
+
+  const result = Xiangqi.validateMove(board, 'red', { file: 4, rank: 9 }, { file: 4, rank: 0 });
+  assert.equal(result.valid, true);
+  assert.equal(result.captured, 'k');
+  assert.deepEqual(Xiangqi.getGameStatus(result.board, 'black'), {
+    phase: 'finished',
+    winner: 'red',
+    reason: 'kingCaptured',
+    check: true,
+  });
+});
+
 test('不能走出让己方将帅被将军的棋', () => {
   const board = emptyBoard();
   board[9][4] = 'K';

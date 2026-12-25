@@ -261,6 +261,9 @@
   }
 
   function getGameStatus(board, turn) {
+    if (!findKing(board, turn)) {
+      return { phase: 'finished', winner: opposite(turn), reason: 'kingCaptured', check: true };
+    }
     if (legalMovesForColor(board, turn).length > 0) {
       return { phase: 'playing', winner: null, reason: null, check: inCheck(board, turn) };
     }
